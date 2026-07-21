@@ -1,0 +1,31 @@
+# Kubernetes / cluster credentials
+kubeconfig
+*.kubeconfig
+.kube/
+admin.conf
+
+# Secrets & Certs
+*.key
+*.pem
+*.crt
+*.p12
+secrets/
+*secrets*.yaml
+!*sealed*secret.yaml # sealed-secrets are safe to commit
+
+# Env & Local overrides
+.env
+.env.*
+*.local.yaml
+
+# Terraform/ Ansible artifacts
+.terraform
+*.tfstate
+*.tfstate.*
+*.retry
+
+# OS / editor junk
+.DS_Store
+*.swp
+.idea/
+.vscode/
