@@ -29,3 +29,5 @@ secrets/
 *.swp
 .idea/
 .vscode/
+
+.docs/
