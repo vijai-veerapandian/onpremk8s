@@ -27,18 +27,28 @@ Two co-equal goals. `backlog.md` is the authoritative phased plan — check it b
 Settled; don't reopen without saying why.
 
 - **Gateway API only — no Ingress controller.** Every chart installs with its Ingress disabled and is fronted by a hand-written `HTTPRoute`. cert-manager needs `ExperimentalGatewayAPISupport` for Gateway certs.
+- **Gateway controller: Envoy Gateway.** Chosen for its `SecurityPolicy` CRDs (JWT/OIDC, rate limiting) and native Envoy metrics/traces, which serve both project goals. Cilium was ruled out — it requires replacing Calico as the CNI.
+- **TLS: Let's Encrypt DNS-01 via Cloudflare**, wildcard `*.k8s.vijaiveerapandian.com`. DNS-01 because the cluster is behind NAT and wildcards cannot be issued over HTTP-01.
+- **DNS: ExternalDNS** with the Cloudflare provider, `gateway-httproute` source, scoped by `domainFilters` to the `k8s.` subdomain. Records are DNS-only, never proxied.
 - **Rancher: dropped.** Needs cluster-admin-equivalent privileges, would force PSA exemptions, and abstracts away the learning this cluster exists for. Rationale recorded at the bottom of `backlog.md`.
 - **Karpenter: not applicable.** No bare-metal or Proxmox provider. Cluster API + CAPMOX is the equivalent path, deferred to the optional ops track.
 
 ## Layout
 
-_(To be filled in as the repo grows.)_
+Argo CD app-of-apps. Everything except `cluster/` and `docs/` is reconciled from git.
 
-- `manifests/` — GitOps-managed Kubernetes manifests _(planned)_
-- `cluster/` — kubeadm bootstrap config, node setup _(planned)_
-- `observability/` — Prometheus, Grafana, OpenTelemetry, Datadog configs _(planned)_
-- `policy/` — Kyverno policies, reconciled by Argo CD _(planned)_
-- `docs/` — runbooks (`kubeadm-bootstrap.md`, `cd-argocd.md`)
+| Path | Contents |
+|---|---|
+| `bootstrap/` | Argo CD install + the root app-of-apps that points at everything else |
+| `infrastructure/` | Platform services — `metallb/`, `envoy-gateway/`, `cert-manager/`, `external-dns/` |
+| `observability/` | Prometheus, Grafana, OpenTelemetry, Datadog (Phase 5) |
+| `policy/` | Kyverno policies (Phase 11) |
+| `apps/` | Actual workloads |
+| `cluster/` | **Node-level files, not GitOps-managed** — kubeadm config, `audit-policy.yaml`, `EncryptionConfiguration` (Phase 7). Copied to control-planes by hand; Argo CD cannot reconcile files on a node's filesystem. |
+| `docs/` | Runbooks — `kubeadm-bootstrap.md`, `workstation-kubeconfig.md`, `cd-argocd.md` |
+
+One directory per component under `infrastructure/`, each holding the Helm values and any
+CRs that component needs (e.g. `metallb/` holds `IPAddressPool` and `L2Advertisement`).
 
 ## Conventions
 

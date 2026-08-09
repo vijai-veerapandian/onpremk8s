@@ -1,0 +1,14 @@
+provider:
+  name: cloudflare
+sources:
+  - gateway-httproute
+domainFilters:
+  - vijaiveerapandian.com
+policy: upsert-only
+txtOwnerId: onprem-k8s
+env:
+  - name: CF_API_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: cloudflare-api-token
+        key: api-token
