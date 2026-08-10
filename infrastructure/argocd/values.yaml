@@ -2,8 +2,10 @@ global:
   domain: argocd.k8s.vijaiveerapandian.com
 
 configs:
+  # Free-form keys here are rendered into the argocd-cmd-params-cm ConfigMap.
+  # They are not listed in the chart's values.yaml, so there is nothing to grep for.
   params:
-    server.insecure: true      # TLS terminated at the Gateway
+    server.insecure: "true" # TLS is terminated at the Gateway
 
 server:
   ingress:

@@ -23,7 +23,8 @@ spec:
     namespace: wallpaper-app
 
   syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
     syncOptions:
       - CreateNamespace=true
-    # No `automated:` block yet. Sync manually until the first deploy is verified,
-    # then enable prune + selfHeal — same discipline as the Phase 3 adoption.
