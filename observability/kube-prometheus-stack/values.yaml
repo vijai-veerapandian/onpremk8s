@@ -1,0 +1,48 @@
+grafana:
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  ingress:
+    enabled: false # Gateway API only — no Ingress in this cluster
+  persistence:
+    enabled: true
+    size: 2Gi
+  # Prometheus is wired up by the chart; Loki is a separate release, so it has to
+  # be registered by hand.
+  additionalDataSources:
+    - name: Loki
+      type: loki
+      access: proxy
+      url: http://loki.monitoring.svc.cluster.local:3100
+
+prometheus:
+  prometheusSpec:
+    # Sized for the node disk. local-path gives no quota, so the 10Gi request below
+    # is advisory and retentionSize is the only real limit. The kubelet starts
+    # evicting pods at ~10% free, so Prometheus overrunning takes workloads with it.
+    #
+    # dp1 is now a 30G volume. 6GB here leaves room for Loki and container images.
+    retention: 7d
+    retentionSize: 6GB
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: [ReadWriteOnce]
+          resources:
+            # Left at 10Gi: a StatefulSet's volumeClaimTemplate is immutable, so
+            # changing this needs the StatefulSet deleted and recreated. It is
+            # advisory under local-path regardless — retentionSize above is what
+            # actually constrains Prometheus.
+            requests:
+              storage: 10Gi
+
+alertmanager:
+  alertmanagerSpec:
+    storage:
+      volumeClaimTemplate:
+        spec:
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 2Gi

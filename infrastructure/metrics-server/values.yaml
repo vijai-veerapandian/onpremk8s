@@ -1,0 +1,9 @@
+args:
+  # kubeadm issues kubelet serving certificates that are self-signed and not signed
+  # by the cluster CA, so metrics-server cannot verify them and every scrape fails
+  # with an x509 error. This skips that verification.
+  #
+  # The proper fix is `serverTLSBootstrap: true` in the kubelet config on every node,
+  # then approving the resulting CSRs so kubelets get CA-signed serving certs. That
+  # is node-level work; revisit alongside Phase 8.
+  - --kubelet-insecure-tls

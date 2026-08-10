@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+
+  # Watches a directory of other Application manifests — the app-of-apps pattern.
+  # This is the ONLY manifest applied by hand. Everything after it arrives via git:
+  # adding an app is a commit to bootstrap/apps/, and rebuilding the cluster is
+  # `helm install argocd` followed by `kubectl apply -f bootstrap/root-app.yaml`.
+  source:
+    repoURL: https://github.com/vijai-veerapandian/onpremk8s.git
+    targetRevision: main
+    path: bootstrap/apps
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+
+  syncPolicy:
+    automated:
+      # Pick up newly committed Applications without a manual sync.
+      selfHeal: true
+      # prune stays OFF here. Deleting a file under bootstrap/apps/ should be a
+      # deliberate act — with prune on, a bad path or a mistaken delete would
+      # remove the child Application and everything it manages.
+      prune: false
+    syncOptions:
+      - CreateNamespace=true

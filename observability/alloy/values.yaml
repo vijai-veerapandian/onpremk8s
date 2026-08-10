@@ -1,0 +1,59 @@
+# Grafana Alloy as the log collector. Replaces Promtail, which reached end of life
+# in 2026. One pod per node, shipping every container's stdout to Loki.
+
+controller:
+  type: daemonset
+  # Control-planes are tainted NoSchedule, so without this the DaemonSet only lands
+  # on the two workers — and kube-apiserver, etcd and kube-vip logs are never
+  # collected. Phase 8 writes audit logs on the control-planes, so the collector
+  # has to be there.
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
+
+alloy:
+  configMap:
+    content: |
+      // Discover every pod in the cluster.
+      discovery.kubernetes "pods" {
+        role = "pod"
+      }
+
+      // Turn Kubernetes metadata into Loki labels. Keep this list short —
+      // every label is a separate Loki stream, and high-cardinality labels
+      // (pod UID, request id) will wreck query performance.
+      discovery.relabel "pods" {
+        targets = discovery.kubernetes.pods.targets
+
+        rule {
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label  = "pod"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_container_name"]
+          target_label  = "container"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_node_name"]
+          target_label  = "node"
+        }
+      }
+
+      // Reads logs through the Kubernetes API rather than mounting the node's
+      // /var/log as a hostPath. Slightly more API load, but no privileged mount —
+      // which keeps this namespace closer to PSA `restricted` in Phase 11.
+      loki.source.kubernetes "pods" {
+        targets    = discovery.relabel.pods.output
+        forward_to = [loki.write.default.receiver]
+      }
+
+      loki.write "default" {
+        endpoint {
+          url = "http://loki.monitoring.svc.cluster.local:3100/loki/api/v1/push"
+        }
+      }

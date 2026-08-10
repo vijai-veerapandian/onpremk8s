@@ -1,0 +1,60 @@
+# Single-binary Loki with filesystem storage. The chart defaults to a microservices
+# topology (read/write/backend + memcached), which is far more than a 5-node homelab
+# needs — everything not used is explicitly disabled below.
+
+deploymentMode: SingleBinary
+
+loki:
+  auth_enabled: false # single tenant; no multi-tenancy headers
+  commonConfig:
+    replication_factor: 1
+  storage:
+    type: filesystem
+
+  # The chart refuses to start without an explicit schema config.
+  schemaConfig:
+    configs:
+      - from: "2024-04-01"
+        store: tsdb
+        object_store: filesystem
+        schema: v13
+        index:
+          prefix: index_
+          period: 24h
+
+  limits_config:
+    retention_period: 168h # 7 days
+
+  # Retention is only enforced when the compactor is told to do it. Without this,
+  # retention_period above is ignored and logs grow until the disk fills.
+  compactor:
+    retention_enabled: true
+    delete_request_store: filesystem
+
+singleBinary:
+  replicas: 1
+  persistence:
+    enabled: true
+    size: 3Gi
+
+# Unused topologies — must be zeroed or the chart deploys them anyway.
+read:
+  replicas: 0
+write:
+  replicas: 0
+backend:
+  replicas: 0
+
+# memcached tiers: unnecessary at this scale and they consume real memory.
+chunksCache:
+  enabled: false
+resultsCache:
+  enabled: false
+
+# Extras that add pods without adding value here.
+lokiCanary:
+  enabled: false
+test:
+  enabled: false
+gateway:
+  enabled: false
