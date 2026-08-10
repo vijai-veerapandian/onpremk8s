@@ -282,6 +282,32 @@ Then in Grafana: `{job="audit"}`.
 
 ---
 
+## Part 4 — Make it survive an upgrade
+
+**`kubeadm upgrade apply` regenerates the static pod manifests.** Every flag added by hand
+in Parts 1–3 — audit logging, encryption at rest, `--profiling=false` — can be lost at the
+next Kubernetes upgrade, silently.
+
+Hand-editing is the right way to *learn* it, and it is the CKS skill. But once it works,
+persist it so kubeadm regenerates the manifests **with** your settings:
+
+```bash
+kubectl -n kube-system get cm kubeadm-config -o yaml > /tmp/kubeadm-config.yaml
+```
+
+Add the flags under `apiServer.extraArgs`, and the policy/key mounts under
+`apiServer.extraVolumes`, in the `ClusterConfiguration`. Same for
+`controllerManager.extraArgs` and `scheduler.extraArgs` for `--profiling`.
+
+- [ ] Flags moved into `kubeadm-config`
+- [ ] Verify with `kubeadm upgrade plan` — it renders what the manifests would become
+- [ ] Keep a copy at `cluster/kubeadm-config.yaml` (node-level config, not GitOps-managed)
+
+> Discovering that audit logging vanished during an upgrade is the kind of failure you find
+> months later, while looking for the logs of something that already happened.
+
+---
+
 ## Deferred
 
 **`--kubelet-certificate-authority` (kube-bench 1.2.5).** The apiserver cannot verify
