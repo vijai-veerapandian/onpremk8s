@@ -171,7 +171,7 @@ in cert-manager, not here — check that the `gateway-shim` controller is actual
 
 **`from: All` is permissive.** Any namespace may publish itself on this Gateway. Tighter
 is `from: Selector` with a label such as `gateway-access: "true"`, applied per namespace.
-Revisit in Phase 11.
+Revisit in Phase 12.
 
 **TLS secret namespace.** The certificate secret must live in the Gateway's namespace.
 cert-manager places it there automatically; cross-namespace `certificateRefs` require a

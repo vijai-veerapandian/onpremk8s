@@ -54,7 +54,7 @@ unset CFTOKEN
 ```
 
 > Never commit this token. It can edit DNS for the real domain. It is also stored
-> base64-encoded (i.e. plaintext) in etcd until Phase 8 enables encryption at rest, and it
+> base64-encoded (i.e. plaintext) in etcd until Phase 9 enables encryption at rest, and it
 > is the concrete reason Phase 4 needs a GitOps secrets answer — Sealed Secrets, External
 > Secrets Operator or SOPS.
 
@@ -243,5 +243,5 @@ dig +short TXT _acme-challenge.k8s.vijaiveerapandian.com
 ## Maintenance
 
 Renewal is automatic at ~60 days and **fails silently**. Phase 6 must add a Prometheus
-alert on `Certificate` expiry. Phase 9's default-deny egress must explicitly allow
+alert on `Certificate` expiry. Phase 10's default-deny egress must explicitly allow
 outbound to Cloudflare and Let's Encrypt, or renewals stop.

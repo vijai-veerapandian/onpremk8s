@@ -141,7 +141,7 @@ application level.
 contents immediately. For anything you care about, set the PV's reclaim policy to `Retain`
 or take application-level backups.
 
-**Privileged helper pods — note for Phase 11.** The provisioner creates short-lived helper
+**Privileged helper pods — note for Phase 12.** The provisioner creates short-lived helper
 pods that mount `hostPath` to create and remove directories. `local-path-storage` will need
 a Pod Security Admission exemption when `restricted` is enforced. Add it to the inventory
 alongside `metallb-system`.

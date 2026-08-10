@@ -171,7 +171,7 @@ to a shared store first. `Recreate` because RWO means the new pod cannot attach 
 until the old one releases it.
 
 **PSA `restricted`-compliant already** — non-root, `readOnlyRootFilesystem`, all
-capabilities dropped, `seccompProfile: RuntimeDefault`. That is Phase 11 work done up
+capabilities dropped, `seccompProfile: RuntimeDefault`. That is Phase 12 work done up
 front rather than retrofitted.
 
 Because the root filesystem is read-only, an initContainer seeds `schedule.json` into the

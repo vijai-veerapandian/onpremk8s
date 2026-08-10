@@ -32,7 +32,7 @@ Settled; don't reopen without saying why.
 - **DNS: ExternalDNS** with the Cloudflare provider, `gateway-httproute` source. `domainFilters` must name the **zone** (`vijaiveerapandian.com`) — a subdomain filter excludes the zone itself and silently skips every record. `policy=upsert-only` is the real safety rail. Records are DNS-only, never proxied.
 - **Rancher: dropped.** Needs cluster-admin-equivalent privileges, would force PSA exemptions, and abstracts away the learning this cluster exists for. Rationale recorded at the bottom of `backlog.md`.
 - **Karpenter: not applicable.** No bare-metal or Proxmox provider. Cluster API + CAPMOX is the equivalent path, deferred to the optional ops track.
-- **Secrets: created by hand, never committed.** Vault + External Secrets Operator was considered and dropped — not on the CKS curriculum, and disproportionate machinery for four secrets, including manual unsealing after every reboot. Phase 8's encryption at rest is the real control. Sealed Secrets if committing secrets to git ever becomes a genuine need.
+- **Secrets: created by hand, never committed.** Vault + External Secrets Operator was considered and dropped — not on the CKS curriculum, and disproportionate machinery for four secrets, including manual unsealing after every reboot. Phase 9's encryption at rest is the real control. Sealed Secrets if committing secrets to git ever becomes a genuine need.
 - **Argo CD manages new apps only.** The Phase 3 stack (MetalLB, Envoy Gateway, cert-manager, ExternalDNS) stays hand-managed and documented — adoption carries prune risk on the Gateway for little marginal learning.
 - **Storage: `local-path-provisioner`** as the default StorageClass. Node-bound and unreplicated; adequate for a homelab, revisit if Phase 6 retention grows.
 
@@ -45,9 +45,9 @@ Argo CD app-of-apps. Everything except `cluster/` and `docs/` is reconciled from
 | `bootstrap/` | Argo CD install + the root app-of-apps that points at everything else |
 | `infrastructure/` | Platform services — `metallb/`, `envoy-gateway/`, `cert-manager/`, `external-dns/` |
 | `observability/` | Prometheus, Grafana, OpenTelemetry, Datadog (Phase 6) |
-| `policy/` | Kyverno policies (Phase 12) |
+| `policy/` | Kyverno policies (Phase 13) |
 | `apps/` | Actual workloads |
-| `cluster/` | **Node-level files, not GitOps-managed** — kubeadm config, `audit-policy.yaml`, `EncryptionConfiguration` (Phase 8). Copied to control-planes by hand; Argo CD cannot reconcile files on a node's filesystem. |
+| `cluster/` | **Node-level files, not GitOps-managed** — kubeadm config, `audit-policy.yaml`, `EncryptionConfiguration` (Phase 9). Copied to control-planes by hand; Argo CD cannot reconcile files on a node's filesystem. |
 | `docs/` | Runbooks, named `phase<N>-<topic>.md`. A `phase<N>-<name>.md` orchestration doc per phase (order, smoke test, cleanup) plus one per component |
 
 One directory per component under `infrastructure/`, each holding the Helm values and any

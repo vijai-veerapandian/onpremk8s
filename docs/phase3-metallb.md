@@ -112,7 +112,7 @@ service IP; all traffic for that IP lands on that node and is kube-proxied onwar
 failure costs roughly 10 seconds while another takes over. Real traffic distribution
 requires BGP mode and a BGP-capable router.
 
-**Privileged workload — note for Phase 11.** The speaker DaemonSet runs with
+**Privileged workload — note for Phase 12.** The speaker DaemonSet runs with
 `hostNetwork` and `NET_RAW`/`NET_ADMIN`. `metallb-system` will need a Pod Security
 Admission exemption when `restricted` is enforced.
 

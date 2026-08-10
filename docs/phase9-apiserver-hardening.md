@@ -1,4 +1,4 @@
-# Phase 8 — API server hardening
+# Phase 9 — API server hardening
 
 Audit logging, secrets encryption at rest, and the control-plane findings kube-bench
 handed over in Phase 7.
@@ -290,7 +290,7 @@ kubelet serving certificates because kubeadm issues them self-signed. The proper
 CSRs, then setting the flag. Worth doing — it also removes metrics-server's
 `--kubelet-insecure-tls` — but it touches all five nodes and is a separate piece of work.
 
-**`--service-account-extend-token-expiration=false` (1.2.30).** Assigned to Phase 10.
+**`--service-account-extend-token-expiration=false` (1.2.30).** Assigned to Phase 11.
 Check `serviceaccount_stale_tokens_total` in Prometheus first.
 
 ---

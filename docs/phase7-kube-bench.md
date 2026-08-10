@@ -10,7 +10,7 @@ kube-bench checks the cluster against the CIS Kubernetes Benchmark and reports P
 | Tool | `aquasecurity/kube-bench`, run as a Job |
 | Manifests | `cluster/kube-bench/` |
 | Changes to the cluster | **None** — read-only assessment |
-| Feeds | Phases 8, 9, 10 |
+| Feeds | Phases 9, 10, 11 |
 
 > **The deliverable is a triaged list, not a clean score.** A meaningful number of findings
 > are expected or not-applicable on kubeadm, and some "remediations" will break a working
@@ -88,16 +88,16 @@ Do not be alarmed by these — most are by design or already scheduled.
 
 | Finding | Reality |
 |---|---|
-| `--audit-log-path` not set | **Phase 8.** kubeadm does not enable audit logging |
-| `--encryption-provider-config` not set | **Phase 8.** Secrets are unencrypted at rest |
-| Section 5 policy checks WARN | Nearly all are *manual* checks describing Phases 9–12 |
+| `--audit-log-path` not set | **Phase 9.** kubeadm does not enable audit logging |
+| `--encryption-provider-config` not set | **Phase 9.** Secrets are unencrypted at rest |
+| Section 5 policy checks WARN | Nearly all are *manual* checks describing Phases 10–13 |
 | `--protect-kernel-defaults` not `true` | Real, but **the kubelet refuses to start if the node's sysctls do not match**. Fix carefully, one node at a time |
 | etcd / apiserver file permissions | Usually PASS on kubeadm; if not, fix — it is cheap |
 | `--profiling` still enabled | Low risk on a private cluster, trivial to disable |
 | Kubelet `--anonymous-auth` | kubeadm already sets `false` — should PASS |
 
 > **Section 5 is your roadmap.** Those WARNs are not failures to fix today — they are
-> literally the contents of Phases 9 (NetworkPolicy), 10 (RBAC), 11 (PSA) and 12 (Kyverno).
+> literally the contents of Phases 10 (NetworkPolicy), 11 (RBAC), 12 (PSA) and 13 (Kyverno).
 > Reading them now tells you what those phases are actually for.
 
 ## 5. Decisions — control-plane run, 2026-08-10
@@ -107,13 +107,13 @@ Baseline: **39 PASS · 10 FAIL · 11 WARN**.
 | ID | Finding | Decision | Why |
 |---|---|---|---|
 | 1.1.12 | etcd data dir ownership `etcd:etcd` | **Accept** | kubeadm runs etcd as a static pod; there is no `etcd` user on the host. `root:root 0700` is the correct state. The check assumes a package-installed etcd |
-| 1.2.5 | `--kubelet-certificate-authority` unset | **Phase 8** | Real. The apiserver cannot verify kubelet serving certificates, so apiserver→kubelet traffic (logs, exec, port-forward) is exposed to MITM from the node network |
-| 1.2.15 | apiserver `--profiling` | **Phase 8** | `/debug/pprof` exposed. Low risk on a private cluster, one flag to fix — batch with the audit edits |
-| 1.2.16 | `--audit-log-path` unset | **Phase 8** | No audit logging at all. The single largest gap |
-| 1.2.17–19 | audit log maxage / maxbackup / maxsize | **Phase 8** | Same edit as 1.2.16 |
-| 1.2.30 | `--service-account-extend-token-expiration` | **Phase 10** | Belongs with service-account hardening. Check `serviceaccount_stale_tokens_total` in Prometheus first — non-zero means something still relies on extended legacy tokens |
-| 1.3.2 | controller-manager `--profiling` | **Phase 8** | As 1.2.15 |
-| 1.4.1 | scheduler `--profiling` | **Phase 8** | As 1.2.15 |
+| 1.2.5 | `--kubelet-certificate-authority` unset | **Phase 9** | Real. The apiserver cannot verify kubelet serving certificates, so apiserver→kubelet traffic (logs, exec, port-forward) is exposed to MITM from the node network |
+| 1.2.15 | apiserver `--profiling` | **Phase 9** | `/debug/pprof` exposed. Low risk on a private cluster, one flag to fix — batch with the audit edits |
+| 1.2.16 | `--audit-log-path` unset | **Phase 9** | No audit logging at all. The single largest gap |
+| 1.2.17–19 | audit log maxage / maxbackup / maxsize | **Phase 9** | Same edit as 1.2.16 |
+| 1.2.30 | `--service-account-extend-token-expiration` | **Phase 11** | Belongs with service-account hardening. Check `serviceaccount_stale_tokens_total` in Prometheus first — non-zero means something still relies on extended legacy tokens |
+| 1.3.2 | controller-manager `--profiling` | **Phase 9** | As 1.2.15 |
+| 1.4.1 | scheduler `--profiling` | **Phase 9** | As 1.2.15 |
 
 **Two-for-one on 1.2.5.** Kubelet serving certificates are self-signed rather than signed
 by the cluster CA. That is the same root cause as metrics-server needing
@@ -123,7 +123,7 @@ removed.
 
 **No control-plane findings were fixed at Phase 7 time.** Every actionable one touches the
 static pod manifests, and editing those three times over would be worse than editing them
-once in Phase 8.
+once in Phase 9.
 
 ## 5b. Worker run — fixed immediately
 
@@ -152,7 +152,7 @@ kubelets with the same files.
 > **`/usr/lib` is package-managed**, so a kubelet package upgrade resets these permissions.
 > Re-check after any node upgrade — a good argument for the recurring CronJob below.
 
-## 6. Re-run after Phases 8–10
+## 6. Re-run after Phases 9–11
 
 ```bash
 kubectl apply -f cluster/kube-bench/job-master.yaml
@@ -178,12 +178,12 @@ will break a running cluster:
 - Some section 1 checks assume a non-kubeadm layout and their remediation does not apply.
 
 Apply changes one control-plane at a time, keep a copy of the working manifest, and confirm
-the node rejoins before touching the next — the same discipline Phase 8 needs.
+the node rejoins before touching the next — the same discipline Phase 9 needs.
 
 **The jobs need host access.** They mount `/etc/kubernetes`, `/var/lib/kubelet` and run with
 `hostPID`. That is inherent to inspecting node configuration, and it is why they run as a
 one-off Job you delete afterwards rather than something left running. Note it for the
-Phase 11 PSA inventory if you later make it a CronJob.
+Phase 12 PSA inventory if you later make it a CronJob.
 
 **Version drift.** The benchmark tracks Kubernetes releases. Re-check the mapping after a
 cluster upgrade rather than assuming last year's results still apply.

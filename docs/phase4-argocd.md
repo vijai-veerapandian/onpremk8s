@@ -169,7 +169,7 @@ Applied by hand exactly once — from here everything else arrives through git.
 None are committed. Recreate them by hand after a cluster rebuild — that is the whole
 procedure.
 
-**Phase 8 is the control that matters here**: `EncryptionConfiguration` on the API server
+**Phase 9 is the control that matters here**: `EncryptionConfiguration` on the API server
 so these are encrypted at rest in etcd rather than base64-encoded plaintext.
 
 ---
@@ -181,7 +181,7 @@ Recorded so these are not relitigated.
 **Vault + External Secrets Operator.** Considered and dropped. Not on the CKS curriculum,
 and it is a large amount of machinery for four secrets: install, init, five unseal keys,
 Kubernetes auth, policies, ESO, a ClusterSecretStore and an ExternalSecret per namespace —
-plus **manual unsealing after every node reboot, permanently**. Phase 8's encryption at
+plus **manual unsealing after every node reboot, permanently**. Phase 9's encryption at
 rest is the real control. If committing secrets to git ever becomes a genuine need,
 **Sealed Secrets** is one controller and one CLI, not a distributed system.
 

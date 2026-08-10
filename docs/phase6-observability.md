@@ -1,8 +1,8 @@
 # Phase 6 — Observability
 
 Metrics, dashboards and alerting. Also the destination for everything the security track
-emits — audit logs (Phase 8), policy reports (Phase 12), vulnerability reports (Phase 13)
-and Falco events (Phase 15).
+emits — audit logs (Phase 9), policy reports (Phase 13), vulnerability reports (Phase 14)
+and Falco events (Phase 16).
 
 | | |
 |---|---|
@@ -15,7 +15,7 @@ and Falco events (Phase 15).
 One chart brings Prometheus Operator, Prometheus, Alertmanager, Grafana, node-exporter,
 kube-state-metrics, and a large set of default dashboards and alert rules.
 
-**Part 1 (metrics) is the core.** Part 2 (logs) is needed before Phase 8. Everything else
+**Part 1 (metrics) is the core.** Part 2 (logs) is needed before Phase 9. Everything else
 is deferred.
 
 ---
@@ -55,7 +55,7 @@ kubectl top pods -A
 > The flag is in `infrastructure/metrics-server/values.yaml`. The proper fix is
 > `serverTLSBootstrap: true` in the kubelet config on every node plus approving the
 > resulting CSRs, so kubelets get CA-signed serving certificates. That is node-level work —
-> revisit alongside Phase 8, which touches the same files.
+> revisit alongside Phase 9, which touches the same files.
 
 **Pass condition:** `kubectl top nodes` prints CPU and memory for all five nodes.
 
@@ -189,8 +189,8 @@ kubectl -n monitoring port-forward svc/monitoring-kube-prometheus-prometheus 909
 >   all work. This is what most homelabs do.
 > - **Fix the bind addresses** — set `--bind-address=0.0.0.0` in
 >   `/etc/kubernetes/manifests/kube-scheduler.yaml` and `kube-controller-manager.yaml`, one
->   control-plane at a time. Same file-editing discipline Phase 8 needs, so it is decent
->   practice — but it exposes those endpoints on the node network, so pair it with Phase 9's
+>   control-plane at a time. Same file-editing discipline Phase 9 needs, so it is decent
+>   practice — but it exposes those endpoints on the node network, so pair it with Phase 10's
 >   NetworkPolicy work.
 >
 > Not a blocker either way. Decide later.
@@ -256,7 +256,7 @@ kubectl -n monitoring get pods -l app.kubernetes.io/name=alloy -o wide
 
 > **Control-planes are tainted `NoSchedule`.** Without a toleration the DaemonSet skips
 > them, and you silently collect nothing from `kube-apiserver`, `etcd`, `kube-vip` or the
-> scheduler. **Phase 8 writes audit logs on the control-planes**, so the collector has to
+> scheduler. **Phase 9 writes audit logs on the control-planes**, so the collector has to
 > be there — the toleration is in the values file.
 
 Health check — `opened log stream` lines are the success signal:
@@ -292,7 +292,7 @@ Verify in **Explore → Loki**:
 A log sidecar is only needed for an app that writes to files inside its container and
 cannot be changed.
 
-> **Reading logs is a privileged capability — flag for Phase 11.** This config uses the
+> **Reading logs is a privileged capability — flag for Phase 12.** This config uses the
 > Kubernetes API rather than a `hostPath` mount of `/var/log`, which avoids a privileged
 > volume, but Alloy can still read **every pod's logs on every node**, including anything
 > accidentally logged: tokens, secrets in tracebacks. Add `monitoring` to the PSA exemption

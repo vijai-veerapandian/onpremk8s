@@ -122,7 +122,7 @@ kubectl delete deploy,svc nginx-test        # if present
 
 `nginx-test` matters beyond tidiness: it holds a MetalLB address from a 21-address pool,
 it will show as untracked drift once Argo CD arrives in Phase 4, and it is an unhardened
-root workload that will surface as a `restricted` violation in Phase 11.
+root workload that will surface as a `restricted` violation in Phase 12.
 
 ### 2. Failed certificate attempts
 
@@ -205,7 +205,7 @@ Plus `GatewayClass eg` Accepted, `Gateway homelab` Programmed on `192.168.2.200`
 
 **Both issuers are retained deliberately.** `letsencrypt-staging` costs nothing to keep —
 no pods, just two objects and an account key — and is what you want any time issuance
-itself changes: a second domain, a different solver, mTLS work in Phase 13, or debugging a
+itself changes: a second domain, a different solver, mTLS work in Phase 14, or debugging a
 renewal. The wildcard covers every `*.k8s.` hostname, so Let's Encrypt rate limits are not
 the reason to keep it; iteration safety is.
 
@@ -217,7 +217,7 @@ the reason to keep it; iteration safety is.
   `Gateway` takes down the ingress path including Argo CD's own UI.
 - **The Cloudflare token stays a hand-created Secret**, in both namespaces. Vault and
   Sealed Secrets were considered and dropped — see the deferred section under Phase 4 in
-  `backlog.md`. Phase 8's encryption at rest is the control that matters for it.
+  `backlog.md`. Phase 9's encryption at rest is the control that matters for it.
 - **Gateway API CRD ownership** was never confirmed. The cluster reports
   `bundle-version v1.5.1` while the chart template reports `v1.5.0-dev`. It works, and
   nothing now depends on knowing — but if the Envoy Gateway chart is ever upgraded, check

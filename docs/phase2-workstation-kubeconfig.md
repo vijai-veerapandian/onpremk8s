@@ -151,7 +151,7 @@ kubectl config get-contexts
 The client certificate stays valid until it expires (~1 year) or the cluster CA is
 rotated. It cannot be turned off if the laptop is lost.
 
-Acceptable for a homelab today; Phase 10 (RBAC) replaces it with a scoped day-to-day user
+Acceptable for a homelab today; Phase 11 (RBAC) replaces it with a scoped day-to-day user
 and keeps `admin.conf` as break-glass only.
 
 On v1.29+ kubeadm already separates these: `admin.conf` is bound to the
