@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: wallpaper-app
+  namespace: argocd
+spec:
+  project: default
+
+  # The application lives in its own independent repository. Nothing of the
+  # wallpaper-app codebase belongs in onpremk8s — only this Application manifest.
+  #
+  # Deploys are manual tag bumps: CI publishes ghcr.io/...:sha-<short>, you set
+  # that tag in the app repo's deploy/kustomization.yaml and commit. Argo CD sees
+  # the git diff and rolls it out. No Image Updater, no bot holding git write
+  # credentials. See docs/phase4-wallpaper-app.md.
+  source:
+    repoURL: https://github.com/vijai-veerapandian/wallpaper-app.git
+    targetRevision: main
+    path: deploy
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: wallpaper-app
+
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+    # No `automated:` block yet. Sync manually until the first deploy is verified,
+    # then enable prune + selfHeal — same discipline as the Phase 3 adoption.

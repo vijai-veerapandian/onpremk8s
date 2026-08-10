@@ -1,0 +1,10 @@
+global:
+  domain: argocd.k8s.vijaiveerapandian.com
+
+configs:
+  params:
+    server.insecure: true      # TLS terminated at the Gateway
+
+server:
+  ingress:
+    enabled: false 
